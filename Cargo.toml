@@ -3,7 +3,7 @@ name = "xmip-core-context"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-context"
+repository = "https://github.com/xmip-io/xmip-core-context"
 description = "Typed message context values for Xmip."
 
 [dependencies]
