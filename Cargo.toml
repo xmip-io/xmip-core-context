@@ -18,4 +18,8 @@ codec = { workspace = true }
 # in the words `Verified` writes.
 serde = { version = "1", features = ["derive"] }
 
+[dev-dependencies]
+# The mechanisms a test stands in with, which no module declares.
+xcore = { workspace = true, features = ["test-support"] }
+
 [lints]

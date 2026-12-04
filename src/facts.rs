@@ -348,7 +348,7 @@ impl fmt::Display for IdentityFacts {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::mechanism;
+    use xcore::mechanism::stand_in;
 
     #[test]
     fn an_alignment_and_a_way_are_their_words() {
@@ -362,7 +362,7 @@ mod tests {
 
     fn tls(party: Option<PartyId>) -> AuthenticatedIdentity {
         let identity = AuthenticatedIdentity::new(
-            mechanism::mutual_tls(),
+            stand_in::mutual_tls(),
             "CN=van.example",
             Established::Passed,
             Verified::Proven,
@@ -376,7 +376,7 @@ mod tests {
 
     fn isa06(party: Option<PartyId>) -> AuthenticatedIdentity {
         let identity = AuthenticatedIdentity::new(
-            mechanism::edi_x12_interchange(),
+            stand_in::edi_x12_interchange(),
             "ISA06=PARTYX",
             Established::Detected,
             Verified::Claimed,
@@ -481,7 +481,7 @@ mod tests {
         let facts = IdentityFacts::evaluate(
             Alignment::None,
             AuthenticatedIdentity::new(
-                mechanism::anonymous(),
+                stand_in::anonymous(),
                 "",
                 Established::Inferred,
                 Verified::Proven,

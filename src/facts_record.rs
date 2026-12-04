@@ -250,10 +250,10 @@ impl Form for RecordedClaim<'_> {
 mod tests {
     use super::*;
     use crate::Alignment;
-    use xcore::mechanism;
+    use xcore::mechanism::stand_in;
 
     fn carried(name: &str) -> Option<Mechanism> {
-        [mechanism::circumstance()]
+        [stand_in::circumstance()]
             .into_iter()
             .find(|mechanism| mechanism.name() == name)
     }
@@ -261,7 +261,7 @@ mod tests {
     fn facts() -> IdentityFacts {
         let identity = |value: &str| {
             AuthenticatedIdentity::new(
-                mechanism::circumstance(),
+                stand_in::circumstance(),
                 value,
                 Established::Inferred,
                 Verified::Claimed,
@@ -276,7 +276,7 @@ mod tests {
             Some(identity("ISA06=PARTYX")),
         )
         .with_unchecked([UncheckedClaim::new(
-            mechanism::circumstance(),
+            stand_in::circumstance(),
             "file:///C:/in/order.edi",
             Established::Inferred,
         )])

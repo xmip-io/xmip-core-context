@@ -43,11 +43,11 @@ impl UncheckedClaim {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::mechanism;
+    use xcore::mechanism::stand_in;
 
     #[test]
     fn an_unchecked_claim_is_claimed_and_never_proven() {
-        let claim = UncheckedClaim::new(mechanism::username(), "jane", Established::Passed);
+        let claim = UncheckedClaim::new(stand_in::username(), "jane", Established::Passed);
         assert_eq!(claim.verified(), Verified::Claimed);
         assert!(!claim.verified().is_proven());
     }
