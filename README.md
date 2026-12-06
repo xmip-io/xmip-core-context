@@ -1,8 +1,8 @@
 # xmip-core-context
 
 Message Context: what accumulates as a Message is handled. Promoted
-properties land here as text, and so does the identity a Message arrived
-with — both layers of it, per ADR-0019 clause 6.
+properties land here, and so does the identity a Message arrived with —
+both layers of it, per ADR-0019 clause 6.
 
 Context is not content. Content is immutable and context accumulates; a value
 promoted into context drives Subscription evaluation without the content being
@@ -28,7 +28,12 @@ claim nothing proved. The authentication gate resolves a Party only where it
 says so, and `IdentityFacts::subject`, who a Message is for, is the message
 identity only where it says so and the transport identity otherwise: the
 one rule, which `authorize/contract` asks (the owner, 2026-11-10; ADR-0019,
-amendment 2026-11-11).
+amendment 2026-11-11). `Minimum` is the weakest verdict a Location takes on
+each layer, `Required` on one, `proven` unless the Location writes a weaker
+one, checked before any policy is asked. A claim an arrival presented that
+no authenticator checked — a second one on the same layer — is an
+`UncheckedClaim`: kept on the record as what was claimed, its proof left
+behind, and never handed to authorization (ADR-0019, amendment 2026-10-30).
 
 The facts' one binary form, what the Ledger keeps beside a Message a paused
 Subscription holds, is here with the type (`facts_record`):
@@ -47,16 +52,15 @@ content selectors) and `module-model.md` section 2 govern it;
 `context::property` holds every name a property travels under when one layer
 writes it and another reads it: what a transport says about an arrival — the
 peer's address and hardware address, HTTP's headers, query, form, method and
-target, the TLS peer certificate and the word a transport writes for a
-handshake that verified it (`TLS_HANDSHAKE_VERIFIED`, `verified`), the SSH
-public-key exchange, the first two
-NTLM legs — which the identity gates read, and the Party the runtime writes
-into the Message Context, which a route reads. One declaration each, below
-both sides. Until 2026-09-24 the peer's address was
-`xmip-core-library-net`'s, the SSH names were declared by the SFTP transport
-and again by both `ssh-key` gates, and the runtime wrote `xmip.party` as a
-literal (the owner, 2026-09-24; ADR-0019, amendment 2026-09-24). A name the
-identity gates hand one another and nobody else writes stays
+target, the Transport Layer Security (TLS) peer certificate and the word a
+transport writes for a handshake that verified it (`TLS_HANDSHAKE_VERIFIED`,
+`verified`), the Secure Shell (SSH) public-key exchange, the first two legs
+of NT LAN Manager (NTLM) authentication, a local
+endpoint's peer, a broker's sender and a fieldbus's address — which the
+identity gates read, and the Party the runtime writes into the Message
+Context, which a route reads (`PARTY`, `xmip.party`). One declaration each,
+below both sides (the owner, 2026-09-24; ADR-0019, amendment 2026-09-24). A
+name the identity gates hand one another and nobody else writes stays
 `identify::evidence`. What a transport says of an arrival that the runtime
 also keeps in the Message Context, under the same name, is
 `property::KEPT`: a dropped file's name, `file.name` (`FILE_NAME`), which a
@@ -68,10 +72,12 @@ A header, whichever protocol carried it, travels under
 `amqp.header.x-priority`, `kafka.header.Trace-Id` — on the arrival and in the
 Message Context alike. The name is in lower case only where the protocol's
 specification folds it: `property::HEADER_CASE_FOLDING` is the one table of
-those protocols (HTTP and what rides on it, SSDP, the mail protocols and MIME,
-SIP), each cited to its clause; every other protocol keeps the name as
-written, so Kafka's `Trace-Id` and `trace-id` stay two headers. `property::header` builds that name and is the only
-place it is spelled; the well-known HTTP header names are built from the same
+those protocols (HTTP and what rides on it, the Simple Service Discovery
+Protocol, the mail protocols and MIME, the Session Initiation Protocol),
+each cited to its clause; every other protocol keeps the name as written, so
+Kafka's `Trace-Id` and `trace-id` stay two headers. `property::header`
+builds that name and is the only place it is spelled; the well-known HTTP
+header names are built from the same
 spelling, a transport that writes a header calls it, and the identity gates
 and `route/header` read through it (the owner, 2026-09-24; ADR-0019,
 amendment 2026-09-24).
