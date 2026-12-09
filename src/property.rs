@@ -98,16 +98,14 @@ pub fn header_folds_case(protocol: &str) -> bool {
 /// builds the name here (the owner, 2026-09-24).
 #[must_use]
 pub fn header(protocol: &str, name: &str) -> String {
-    let name = if header_folds_case(protocol) {
-        name.to_ascii_lowercase()
-    } else {
-        name.to_string()
-    };
-    format!(
-        concat!("{}", header_infix!(), "{}"),
-        protocol.to_ascii_lowercase(),
-        name
-    )
+    // One allocation: the three parts joined, then lowered in place.
+    let mut built = [protocol, header_infix!(), name].concat();
+    built[..protocol.len()].make_ascii_lowercase();
+    if header_folds_case(protocol) {
+        let at = built.len() - name.len();
+        built[at..].make_ascii_lowercase();
+    }
+    built
 }
 
 // HTTP, as the transport read the request.
