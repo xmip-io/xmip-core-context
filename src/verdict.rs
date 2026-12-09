@@ -107,6 +107,10 @@ impl Required {
     /// Whether it is the default, `proven`: what a configuration leaves
     /// unwritten.
     #[must_use]
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "serde's skip_serializing_if calls it with a reference (xmip-core-configure)"
+    )]
     pub const fn is_proven(&self) -> bool {
         matches!(self, Self::Proven)
     }

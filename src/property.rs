@@ -110,15 +110,6 @@ pub fn header(protocol: &str, name: &str) -> String {
     )
 }
 
-/// What every header of `protocol` begins with: `http.header.`.
-#[must_use]
-pub fn header_prefix(protocol: &str) -> String {
-    format!(
-        concat!("{}", header_infix!()),
-        protocol.to_ascii_lowercase()
-    )
-}
-
 // HTTP, as the transport read the request.
 
 /// What every query parameter travels under, its name after it.
@@ -336,8 +327,6 @@ mod tests {
         assert_eq!(header("http", "Content-Type"), "http.header.content-type");
         assert_eq!(header("AMQP", "x-priority"), "amqp.header.x-priority");
         assert_eq!(header("kafka", "Trace-Id"), "kafka.header.Trace-Id");
-        assert_eq!(header_prefix("http"), "http.header.");
-        assert!(header("http", "x-api-key").starts_with(&header_prefix("http")));
     }
 
     #[test]

@@ -35,18 +35,22 @@ pub struct MessageContext {
 }
 
 impl MessageContext {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
+    #[must_use]
     pub fn get(&self, key: &str) -> Option<&ScalarValue> {
         self.values.get(key)
     }
 
+    #[must_use]
     pub fn contains_key(&self, key: &str) -> bool {
         self.values.contains_key(key)
     }
 
+    #[must_use]
     pub fn with_value(mut self, key: impl Into<String>, value: ScalarValue) -> Self {
         self.values.insert(key.into(), value);
         self
