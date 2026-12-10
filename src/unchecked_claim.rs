@@ -33,11 +33,9 @@ impl UncheckedClaim {
         }
     }
 
-    /// What it is recorded as: claimed, because nothing checked it.
-    #[must_use]
-    pub const fn verified(&self) -> Verified {
-        Verified::Claimed
-    }
+    /// What every unchecked claim is recorded as: claimed, because nothing
+    /// checked it.
+    pub const VERIFIED: Verified = Verified::Claimed;
 }
 
 #[cfg(test)]
@@ -48,7 +46,8 @@ mod tests {
     #[test]
     fn an_unchecked_claim_is_claimed_and_never_proven() {
         let claim = UncheckedClaim::new(stand_in::username(), "jane", Established::Passed);
-        assert_eq!(claim.verified(), Verified::Claimed);
-        assert!(!claim.verified().is_proven());
+        assert_eq!(claim.established, Established::Passed);
+        assert_eq!(UncheckedClaim::VERIFIED, Verified::Claimed);
+        assert!(!UncheckedClaim::VERIFIED.is_proven());
     }
 }

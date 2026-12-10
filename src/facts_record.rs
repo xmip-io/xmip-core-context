@@ -321,7 +321,7 @@ mod tests {
             IdentityFacts::from_record(&record, carried).expect("read"),
             facts
         );
-        let alone = IdentityFacts::evaluate(Alignment::None, facts.transport.clone(), None);
+        let alone = IdentityFacts::evaluate(Alignment::None, facts.transport, None);
         let read = IdentityFacts::from_record(&alone.record(), carried).expect("read");
         assert_eq!(read, alone);
     }

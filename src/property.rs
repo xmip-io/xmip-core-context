@@ -98,25 +98,14 @@ pub fn header_folds_case(protocol: &str) -> bool {
 /// builds the name here (the owner, 2026-09-24).
 #[must_use]
 pub fn header(protocol: &str, name: &str) -> String {
-    let name = if header_folds_case(protocol) {
-        name.to_ascii_lowercase()
-    } else {
-        name.to_string()
-    };
-    format!(
-        concat!("{}", header_infix!(), "{}"),
-        protocol.to_ascii_lowercase(),
-        name
-    )
-}
-
-/// What every header of `protocol` begins with: `http.header.`.
-#[must_use]
-pub fn header_prefix(protocol: &str) -> String {
-    format!(
-        concat!("{}", header_infix!()),
-        protocol.to_ascii_lowercase()
-    )
+    // One allocation: the three parts joined, then lowered in place.
+    let mut built = [protocol, header_infix!(), name].concat();
+    built[..protocol.len()].make_ascii_lowercase();
+    if header_folds_case(protocol) {
+        let at = built.len() - name.len();
+        built[at..].make_ascii_lowercase();
+    }
+    built
 }
 
 // HTTP, as the transport read the request.
@@ -336,8 +325,6 @@ mod tests {
         assert_eq!(header("http", "Content-Type"), "http.header.content-type");
         assert_eq!(header("AMQP", "x-priority"), "amqp.header.x-priority");
         assert_eq!(header("kafka", "Trace-Id"), "kafka.header.Trace-Id");
-        assert_eq!(header_prefix("http"), "http.header.");
-        assert!(header("http", "x-api-key").starts_with(&header_prefix("http")));
     }
 
     #[test]
