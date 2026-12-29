@@ -1,14 +1,21 @@
 # xmip-core-context
 
-Message Context: what accumulates as a Message is handled. Promoted
-properties land here, and so does the identity a Message arrived with —
+Message Context: what is known of a Message beside its content. Promoted
+properties are here, and so is the identity a Message arrived with —
 both layers of it, per ADR-0019 clause 6.
 
-Context is not content. Content is immutable and context accumulates; a value
-promoted into context drives Subscription evaluation without the content being
-parsed again. Context does not hold the Stream and does not decide anything
+Context is not content. Both are immutable: what a step adds goes into the
+next Message's Context (`MessageContext::following`), and the one it came
+from stays as it was. A value promoted into context drives Subscription
+evaluation without the content being parsed again. Context does not hold the Stream and does not decide anything
 itself: promotion writes it, routing reads it. A value in it is
 `xcore::ScalarValue`, the same type a structured content field is.
+
+Its values lie side by side in the order of their names, and a name and a text
+are each an `xcore::Word`: the program's own text referred to where Xmip wrote
+it, and any other text copied once and shared by every Message after. So the
+next Message's Context is one allocation, whatever it holds, and a Message
+read back from its record allocates only the text that arrived with it.
 
 ## The identity facts
 
@@ -66,6 +73,13 @@ also keeps in the Message Context, under the same name, is
 `property::KEPT`: a dropped file's name, `file.name` (`FILE_NAME`), which a
 file Send Location writes the Message's file under (ADR-0024, amendment
 2026-10-20).
+
+What Xmip itself writes into a Message Context, and the fixed words it writes
+there, are in `property/own.rs`: each layer's identity (`property::claim`), how
+the Stream arrived, the Party, the payload's type and a debatch's position.
+`property::word` gives a text read from a record or off the wire back as the
+program's own where it is one of these. No other Rust file writes one of these
+names out, tests included (`test/PropertyName.Test.ps1`).
 
 A header, whichever protocol carried it, travels under
 `<protocol>.header.<name>` — `http.header.content-type`,

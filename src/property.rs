@@ -16,6 +16,13 @@
 //! What each carries, and in what form, is said with it. A transport that
 //! has nothing to say under a name writes nothing under it.
 
+mod own;
+
+pub use own::{
+    ARRIVING, Claim, DEBATCH_COUNT, DEBATCH_MESSAGE, DEBATCH_POSITION, MISALIGNED, OWN, PARTY,
+    PARTY_RECEIVER, PAYLOAD_TYPE, claim, word,
+};
+
 // The peer, as the transport saw the connection.
 
 /// The socket peer's address: `192.0.2.10:4711`, `[2001:db8::1]:443` or a
@@ -243,13 +250,6 @@ pub const BROKER: &str = "broker";
 /// 2026-10-31).
 pub const BROKER_VERIFIED: &str = "broker.verified";
 
-// The Message Context, as the runtime wrote it.
-
-/// The Party the message identity resolved to: the sender.
-pub const PARTY: &str = "xmip.party";
-/// The Party a Message is for, where one is named.
-pub const PARTY_RECEIVER: &str = "xmip.party.receiver";
-
 /// What a transport says of an arrival that the runtime also writes into
 /// the Message Context, under the same name, beside the headers: what a
 /// send reads of where the Message came from. A file's name, so a file
@@ -306,6 +306,12 @@ pub const ALL: &[&str] = &[
     BROKER_VERIFIED,
     PARTY,
     PARTY_RECEIVER,
+    ARRIVING,
+    MISALIGNED,
+    PAYLOAD_TYPE,
+    DEBATCH_MESSAGE,
+    DEBATCH_POSITION,
+    DEBATCH_COUNT,
 ];
 
 #[cfg(test)]
