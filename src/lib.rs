@@ -1,11 +1,16 @@
 #![forbid(unsafe_code)]
 
-//! Message Context: what is known of a Message beside its content.
+//! The context properties of a Xmip Stream and of a Xmip Message: what is
+//! known of each beside its content.
 //!
-//! **A Message's Context is immutable, as the Message is.** What a step adds
-//! goes into the next Message's Context ([`MessageContext::following`]).
-//! Promoted properties are here as text, and so is the identity a Message
-//! arrived with — both layers of it, per ADR-0019 clause 6.
+//! **What is known of what arrived is never dropped on the way** (the owner,
+//! 2026-12-29: *any type of incoming stream becomes a Xmip Stream, the context
+//! properties of the incoming Stream get propagated to the Xmip Stream*). The
+//! Xmip Message made of it keeps them and has more: the identity it arrived
+//! with — both layers of it, per ADR-0019 clause 6 — and what is promoted.
+//!
+//! **A Context is immutable, as what it belongs to is.** What a step adds
+//! goes into the next Message's Context ([`Context::following`]).
 //!
 //! [`property`] holds every name a property travels under when one layer
 //! writes it and another reads it — a transport and the identity gates,
@@ -25,7 +30,7 @@ pub use verdict::{Minimum, Required, Verified};
 
 use xcore::{ScalarValue, Word};
 
-/// What is known of one Message. A promoted property's value is one
+/// The context properties of one Xmip Stream or one Xmip Message. A promoted property's value is one
 /// scalar, `xcore::ScalarValue`, so a promoted property and a structured
 /// content field are the same type, not two identical ones.
 ///
@@ -34,14 +39,14 @@ use xcore::{ScalarValue, Word};
 /// Message's Context is one allocation, since a name and a text are shared
 /// ([`Word`]).
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct MessageContext {
+pub struct Context {
     values: Vec<(Word, ScalarValue)>,
 }
 
-impl MessageContext {
+impl Context {
     #[must_use]
-    pub fn new() -> Self {
-        Self::default()
+    pub const fn new() -> Self {
+        Self { values: Vec::new() }
     }
 
     /// An empty Context with room for `values` of them.
@@ -52,6 +57,15 @@ impl MessageContext {
         }
     }
 
+    /// These values, with room for `more` beside them: what the Context of a
+    /// Message made of a Stream begins as.
+    #[must_use]
+    pub fn with_more_room(&self, more: usize) -> Self {
+        let mut next = Self::with_room(self.values.len() + more);
+        next.values.extend_from_slice(&self.values);
+        next
+    }
+
     /// Where `key` is, or where it would be.
     fn place(&self, key: &str) -> Result<usize, usize> {
         self.values.binary_search_by(|(name, _)| (**name).cmp(key))
@@ -60,6 +74,25 @@ impl MessageContext {
     #[must_use]
     pub fn get(&self, key: &str) -> Option<&ScalarValue> {
         self.place(key).ok().map(|at| &self.values[at].1)
+    }
+
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.values.is_empty()
+    }
+
+    /// Where the value under `key` stands in the order of the names, from
+    /// nought: how a record says a value it has written already.
+    #[must_use]
+    pub fn position(&self, key: &str) -> Option<usize> {
+        self.place(key).ok()
+    }
+
+    /// The value that stands at `position` ([`Context::position`]) and its
+    /// name, shared and not copied.
+    #[must_use]
+    pub fn at(&self, position: usize) -> Option<(Word, ScalarValue)> {
+        self.values.get(position).cloned()
     }
 
     #[must_use]
@@ -92,8 +125,7 @@ impl MessageContext {
         more: impl IntoIterator<Item = (K, ScalarValue), IntoIter: ExactSizeIterator>,
     ) -> Self {
         let more = more.into_iter();
-        let mut next = Self::with_room(self.values.len() + more.len());
-        next.values.extend_from_slice(&self.values);
+        let next = self.with_more_room(more.len());
         more.fold(next, |next, (key, value)| next.with_value(key, value))
     }
 
@@ -109,14 +141,14 @@ mod tests {
 
     #[test]
     fn context_is_built_immutably() {
-        let context = MessageContext::new()
-            .with_value("source.uri", ScalarValue::Text("file:///in/a.xml".into()));
+        let context =
+            Context::new().with_value("source.uri", ScalarValue::Text("file:///in/a.xml".into()));
         assert!(context.contains_key("source.uri"));
     }
 
     #[test]
     fn values_are_in_the_order_of_their_names_and_a_name_has_one() {
-        let context = MessageContext::new()
+        let context = Context::new()
             .with_value("b", ScalarValue::Integer(1))
             .with_value("c", ScalarValue::Integer(2))
             .with_value("a", ScalarValue::Integer(3))
@@ -134,8 +166,19 @@ mod tests {
     }
 
     #[test]
+    fn a_value_is_found_again_where_it_stands() {
+        let context = Context::new()
+            .with_value("b", ScalarValue::Integer(1))
+            .with_value("a", ScalarValue::Integer(2));
+        assert_eq!(context.position("b"), Some(1));
+        assert_eq!(context.at(1), Some(("b".into(), ScalarValue::Integer(1))));
+        assert_eq!((context.position("c"), context.at(2)), (None, None));
+        assert!(Context::new().is_empty() && !context.is_empty());
+    }
+
+    #[test]
     fn the_next_context_leaves_this_one_as_it_was() {
-        let first = MessageContext::new().with_value("a", ScalarValue::Integer(1));
+        let first = Context::new().with_value("a", ScalarValue::Integer(1));
         let next = first.following([
             ("a", ScalarValue::Integer(2)),
             ("b", ScalarValue::Integer(3)),

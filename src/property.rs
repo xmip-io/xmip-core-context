@@ -17,11 +17,13 @@
 //! has nothing to say under a name writes nothing under it.
 
 mod own;
+mod withheld;
 
 pub use own::{
     ARRIVING, Claim, DEBATCH_COUNT, DEBATCH_MESSAGE, DEBATCH_POSITION, MISALIGNED, OWN, PARTY,
     PARTY_RECEIVER, PAYLOAD_ENCODING, PAYLOAD_TYPE, claim, word,
 };
+pub use withheld::withheld;
 
 // The peer, as the transport saw the connection.
 
@@ -113,6 +115,13 @@ pub fn header(protocol: &str, name: &str) -> String {
         built[at..].make_ascii_lowercase();
     }
     built
+}
+
+/// The header a property is, its protocol before it: [`header`] undone, and
+/// nothing for a property that is no header.
+#[must_use]
+pub fn header_of(name: &str) -> Option<(&str, &str)> {
+    name.split_once(header_infix!())
 }
 
 // HTTP, as the transport read the request.
@@ -224,8 +233,7 @@ pub const FILE_GROUP: &str = "file.group";
 pub const FILE_MODE: &str = "file.mode";
 /// The name it was dropped under, `order-1001.edi`: what a file Send
 /// Location names the Message's file by in the directory its address
-/// names (ADR-0024, amendment 2026-10-20). The Message Context keeps it
-/// ([`KEPT`]).
+/// names (ADR-0024, amendment 2026-10-20).
 pub const FILE_NAME: &str = "file.name";
 /// AMQP 0-9-1's `user-id` message property, which the broker validates.
 pub const AMQP_USER_ID: &str = "amqp.user-id";
@@ -250,11 +258,23 @@ pub const BROKER: &str = "broker";
 /// 2026-10-31).
 pub const BROKER_VERIFIED: &str = "broker.verified";
 
-/// What a transport says of an arrival that the runtime also writes into
-/// the Message Context, under the same name, beside the headers: what a
-/// send reads of where the Message came from. A file's name, so a file
-/// Send Location writes it under the name it was dropped under.
-pub const KEPT: &[&str] = &[FILE_NAME];
+// Where it came from.
+
+/// The address a Stream came from, without a user's name or password and
+/// without the query of a request, whose parameters travel each under its own
+/// name ([`HTTP_QUERY_PREFIX`]): `file:///in/order-1001.edi`,
+/// `kafka://broker:9092/orders/3?offset=41`.
+pub const SOURCE_URI: &str = "source.uri";
+/// The folder a file was taken from, `/in/orders`, as its server or its
+/// machine names it.
+pub const FILE_FOLDER: &str = "file.folder";
+/// The database server a row was read from.
+pub const SQL_SERVER: &str = "sql.server";
+/// The database it was read from; for SQLite, its file.
+pub const SQL_DATABASE: &str = "sql.database";
+/// The row's name: the first column of the query that read it, or where it
+/// stood in the answer.
+pub const SQL_ROW: &str = "sql.row";
 
 /// Every name here, for a test that holds them apart.
 pub const ALL: &[&str] = &[
@@ -299,6 +319,11 @@ pub const ALL: &[&str] = &[
     FILE_GROUP,
     FILE_MODE,
     FILE_NAME,
+    SOURCE_URI,
+    FILE_FOLDER,
+    SQL_SERVER,
+    SQL_DATABASE,
+    SQL_ROW,
     AMQP_USER_ID,
     IBM_MQ_USER_IDENTIFIER,
     SQS_SENDER_ID,
@@ -329,9 +354,17 @@ mod tests {
 
     #[test]
     fn a_header_travels_under_its_protocol_and_its_name() {
-        assert_eq!(header("http", "Content-Type"), "http.header.content-type");
+        assert_eq!(
+            header("http", codec::header::CONTENT_TYPE),
+            "http.header.content-type"
+        );
         assert_eq!(header("AMQP", "x-priority"), "amqp.header.x-priority");
         assert_eq!(header("kafka", "Trace-Id"), "kafka.header.Trace-Id");
+        assert_eq!(
+            header_of(&header("kafka", "Trace-Id")),
+            Some(("kafka", "Trace-Id"))
+        );
+        assert_eq!(header_of(FILE_NAME), None);
     }
 
     #[test]
@@ -352,7 +385,7 @@ mod tests {
     #[test]
     fn the_well_known_http_headers_are_the_builders_names() {
         for (constant, name) in [
-            (HTTP_AUTHORIZATION, "Authorization"),
+            (HTTP_AUTHORIZATION, codec::header::AUTHORIZATION),
             (HTTP_COOKIE, "Cookie"),
             (HTTP_FORWARDED, "Forwarded"),
             (HTTP_X_FORWARDED_FOR, "X-Forwarded-For"),

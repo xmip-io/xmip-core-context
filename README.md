@@ -1,11 +1,13 @@
 # xmip-core-context
 
-Message Context: what is known of a Message beside its content. Promoted
-properties are here, and so is the identity a Message arrived with —
-both layers of it, per ADR-0019 clause 6.
+The context properties of a Xmip Stream and of a Xmip Message: what is known of
+each beside its content (`Context`). A Xmip Stream has those of the incoming
+stream it was made of. The Xmip Message made of it keeps them and has more: the
+identity it arrived with — both layers of it, per ADR-0019 clause 6 — and what
+is promoted (ADR-0003, amendment 2026-12-29).
 
 Context is not content. Both are immutable: what a step adds goes into the
-next Message's Context (`MessageContext::following`), and the one it came
+next Message's Context (`Context::following`), and the one it came
 from stays as it was. A value promoted into context drives Subscription
 evaluation without the content being parsed again. Context does not hold the Stream and does not decide anything
 itself: promotion writes it, routing reads it. A value in it is
@@ -68,11 +70,14 @@ identity gates read, and the Party the runtime writes into the Message
 Context, which a route reads (`PARTY`, `xmip.party`). One declaration each,
 below both sides (the owner, 2026-09-24; ADR-0019, amendment 2026-09-24). A
 name the identity gates hand one another and nobody else writes stays
-`identify::evidence`. What a transport says of an arrival that the runtime
-also keeps in the Message Context, under the same name, is
-`property::KEPT`: a dropped file's name, `file.name` (`FILE_NAME`), which a
-file Send Location writes the Message's file under (ADR-0024, amendment
-2026-10-20).
+`identify::evidence`.
+
+Everything a transport says of an arrival is propagated to the Xmip Stream
+under the same name: a file's folder and name, the second of which a file Send
+Location writes the Message's file under (ADR-0024, amendment 2026-10-20), a
+database and its row, a request's method and parameters. What is not is a
+secret, what only a gate reads, or a name Xmip alone writes:
+`property::withheld` says which, once, for every transport.
 
 What Xmip itself writes into a Message Context, and the fixed words it writes
 there, are in `property/own.rs`: each layer's identity (`property::claim`), how

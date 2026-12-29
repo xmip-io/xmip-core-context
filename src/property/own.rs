@@ -9,7 +9,10 @@
 
 use xcore::{Arriving, Established, IdentityClass, Layer, Word};
 
-use super::{FILE_NAME, HTTP_AUTHORIZATION};
+use super::{
+    FILE_FOLDER, FILE_GROUP, FILE_MODE, FILE_NAME, FILE_OWNER, HTTP_METHOD, HTTP_URI, PEER_ADDRESS,
+    SOURCE_URI, SQL_DATABASE, SQL_ROW, SQL_SERVER,
+};
 use crate::Verified;
 
 /// What every name here opens with, except a debatch's: a unit or a step an
@@ -88,7 +91,7 @@ const MESSAGE: Claim = Claim {
 };
 
 /// Every name and word here, the shortest first.
-static KNOWN: [&str; 37] = shortest_first([
+static KNOWN: [&str; 47] = shortest_first([
     Verified::Proven.word(),
     Established::Passed.word(),
     Arriving::Pushed.word(),
@@ -116,7 +119,6 @@ static KNOWN: [&str; 37] = shortest_first([
     MESSAGE.verified,
     TRANSPORT.proven,
     MESSAGE.mechanism,
-    HTTP_AUTHORIZATION,
     TRANSPORT.identity,
     TRANSPORT.verified,
     MISALIGNED,
@@ -126,6 +128,17 @@ static KNOWN: [&str; 37] = shortest_first([
     PAYLOAD_ENCODING,
     "UTF-8",
     TRANSPORT.established,
+    PEER_ADDRESS,
+    SOURCE_URI,
+    HTTP_METHOD,
+    HTTP_URI,
+    FILE_FOLDER,
+    FILE_OWNER,
+    FILE_GROUP,
+    FILE_MODE,
+    SQL_SERVER,
+    SQL_DATABASE,
+    SQL_ROW,
 ]);
 
 /// `texts` in the order of their lengths, as the compiler puts them.
@@ -188,7 +201,12 @@ mod tests {
         for known in KNOWN {
             assert_eq!(word(known).as_str().as_ptr(), known.as_ptr(), "{known}");
         }
-        for given in ["", "PARTYX", "xmip.transport.established.by-nobody"] {
+        for given in [
+            "",
+            "PARTYX",
+            "xmip.transport.established.by-nobody",
+            "peer.addresses",
+        ] {
             assert_eq!(word(given), given);
         }
     }
