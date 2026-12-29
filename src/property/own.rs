@@ -28,6 +28,13 @@ pub const MISALIGNED: &str = "xmip.identity.misaligned";
 /// envelope. Only the transport sets this observation.
 pub const PAYLOAD_TYPE: &str = "xmip.payload.content-type";
 
+/// The encoding the payload's text arrived in, by its name: written once, by
+/// Xmip alone, as the Message is created, and carried by every Message made
+/// of it, whatever its own Stream is in since. A send that says no encoding
+/// writes text in this one, so what answers a Party comes as it wrote
+/// (ADR-0038, amendment 2026-12-29).
+pub const PAYLOAD_ENCODING: &str = "xmip.payload.encoding";
+
 /// The Message a record was split from.
 pub const DEBATCH_MESSAGE: &str = "debatch.message";
 /// A record's position in the Message it was split from, from one.
@@ -81,7 +88,7 @@ const MESSAGE: Claim = Claim {
 };
 
 /// Every name and word here, the shortest first.
-static KNOWN: [&str; 35] = shortest_first([
+static KNOWN: [&str; 37] = shortest_first([
     Verified::Proven.word(),
     Established::Passed.word(),
     Arriving::Pushed.word(),
@@ -116,6 +123,8 @@ static KNOWN: [&str; 35] = shortest_first([
     MESSAGE.established,
     TRANSPORT.mechanism,
     PAYLOAD_TYPE,
+    PAYLOAD_ENCODING,
+    "UTF-8",
     TRANSPORT.established,
 ]);
 

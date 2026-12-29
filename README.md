@@ -76,7 +76,7 @@ file Send Location writes the Message's file under (ADR-0024, amendment
 
 What Xmip itself writes into a Message Context, and the fixed words it writes
 there, are in `property/own.rs`: each layer's identity (`property::claim`), how
-the Stream arrived, the Party, the payload's type and a debatch's position.
+the Stream arrived, the Party, the payload's type and encoding and a debatch's position.
 `property::word` gives a text read from a record or off the wire back as the
 program's own where it is one of these. No other Rust file writes one of these
 names out, tests included (`test/PropertyName.Test.ps1`).

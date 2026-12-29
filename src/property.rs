@@ -20,7 +20,7 @@ mod own;
 
 pub use own::{
     ARRIVING, Claim, DEBATCH_COUNT, DEBATCH_MESSAGE, DEBATCH_POSITION, MISALIGNED, OWN, PARTY,
-    PARTY_RECEIVER, PAYLOAD_TYPE, claim, word,
+    PARTY_RECEIVER, PAYLOAD_ENCODING, PAYLOAD_TYPE, claim, word,
 };
 
 // The peer, as the transport saw the connection.
@@ -309,6 +309,7 @@ pub const ALL: &[&str] = &[
     ARRIVING,
     MISALIGNED,
     PAYLOAD_TYPE,
+    PAYLOAD_ENCODING,
     DEBATCH_MESSAGE,
     DEBATCH_POSITION,
     DEBATCH_COUNT,
