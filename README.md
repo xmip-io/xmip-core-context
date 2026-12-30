@@ -36,7 +36,7 @@ may name a Party: proven, or vouched for by a party Xmip proved, never a
 claim nothing proved. The authentication gate resolves a Party only where it
 says so, and `IdentityFacts::subject`, who a Message is for, is the message
 identity only where it says so and the transport identity otherwise: the
-one rule, which `authorize/contract` asks (the owner, 2026-11-10; ADR-0019,
+one rule, which `identity_contract::authorize` asks (the owner, 2026-11-10; ADR-0019,
 amendment 2026-11-11). `Minimum` is the weakest verdict a Location takes on
 each layer, `Required` on one, `proven` unless the Location writes a weaker
 one, checked before any policy is asked. A claim an arrival presented that
@@ -70,7 +70,7 @@ identity gates read, and the Party the runtime writes into the Message
 Context, which a route reads (`PARTY`, `xmip.party`). One declaration each,
 below both sides (the owner, 2026-09-24; ADR-0019, amendment 2026-09-24). A
 name the identity gates hand one another and nobody else writes stays
-`identify::evidence`.
+`identity::identify::evidence`.
 
 Everything a transport says of an arrival is propagated to the Xmip Stream
 under the same name: a file's folder and name, the second of which a file Send

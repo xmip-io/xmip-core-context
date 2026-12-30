@@ -117,7 +117,7 @@ impl Required {
 }
 
 /// The weakest verdict a Location takes on each layer, checked before any
-/// policy is asked (`authorize::authorize`).
+/// policy is asked (`identity::authorize::authorize`).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Minimum {
     pub transport: Required,

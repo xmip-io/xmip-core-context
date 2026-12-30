@@ -11,7 +11,7 @@
 //! Party under a literal `route/party` declared for itself (the owner,
 //! 2026-09-24: this crate owns every property name one layer writes and
 //! another reads). A name the identity gates hand one another and nobody
-//! else writes is not here: that is `identify::evidence`.
+//! else writes is not here: that is `identity::identify::evidence`.
 //!
 //! What each carries, and in what form, is said with it. A transport that
 //! has nothing to say under a name writes nothing under it.
