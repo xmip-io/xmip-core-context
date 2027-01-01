@@ -2,7 +2,7 @@
 //! writes under them.
 //!
 //! Each is the program's own text, so a Message carries a reference to it
-//! and allocates nothing (open problem 739): written once, here, and used by
+//! and allocates nothing (closed problem 739): written once, here, and used by
 //! the runtime that writes it, the audit that says it and the test that
 //! reads it. [`word`] gives a text read from a record or off the wire back
 //! as the program's own where it is one of these.
