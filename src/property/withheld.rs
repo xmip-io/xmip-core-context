@@ -100,6 +100,7 @@ mod tests {
                 super::super::PARTY,
                 super::super::PARTY_RECEIVER,
                 super::super::ARRIVING,
+                super::super::ARRIVAL_TIME,
                 super::super::MISALIGNED,
                 super::super::PAYLOAD_ENCODING,
             ]

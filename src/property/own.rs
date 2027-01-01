@@ -10,8 +10,8 @@
 use xcore::{Arriving, Established, IdentityClass, Layer, Word};
 
 use super::{
-    FILE_FOLDER, FILE_GROUP, FILE_MODE, FILE_NAME, FILE_OWNER, HTTP_METHOD, HTTP_URI, PEER_ADDRESS,
-    SOURCE_URI, SQL_DATABASE, SQL_ROW, SQL_SERVER,
+    FILE_FOLDER, FILE_GROUP, FILE_MODE, FILE_MODIFIED, FILE_NAME, FILE_OWNER, HTTP_METHOD,
+    HTTP_URI, PEER_ADDRESS, SOURCE_URI, SQL_DATABASE, SQL_ROW, SQL_SERVER,
 };
 use crate::Verified;
 
@@ -25,6 +25,9 @@ pub const PARTY: &str = "xmip.party";
 pub const PARTY_RECEIVER: &str = "xmip.party.receiver";
 /// How the Stream arrived: `Arriving`'s word.
 pub const ARRIVING: &str = "xmip.arriving";
+/// When it arrived, by the node's clock: in UTC as RFC 3339 writes it, to nine
+/// decimals, so the order of two as text is their order in time.
+pub const ARRIVAL_TIME: &str = "xmip.arrival-time";
 /// Whether the two identity layers disagree, a boolean.
 pub const MISALIGNED: &str = "xmip.identity.misaligned";
 /// The type of the extracted payload when the wire headers describe an
@@ -91,7 +94,7 @@ const MESSAGE: Claim = Claim {
 };
 
 /// Every name and word here, the shortest first.
-static KNOWN: [&str; 47] = shortest_first([
+static KNOWN: [&str; 49] = shortest_first([
     Verified::Proven.word(),
     Established::Passed.word(),
     Arriving::Pushed.word(),
@@ -104,6 +107,8 @@ static KNOWN: [&str; 47] = shortest_first([
     IdentityClass::Federated.word(),
     Arriving::Scheduled.word(),
     FILE_NAME,
+    FILE_MODIFIED,
+    ARRIVAL_TIME,
     PARTY,
     IdentityClass::SharedSecret.word(),
     IdentityClass::HighAssurance.word(),

@@ -20,8 +20,8 @@ mod own;
 mod withheld;
 
 pub use own::{
-    ARRIVING, Claim, DEBATCH_COUNT, DEBATCH_MESSAGE, DEBATCH_POSITION, MISALIGNED, OWN, PARTY,
-    PARTY_RECEIVER, PAYLOAD_ENCODING, PAYLOAD_TYPE, claim, word,
+    ARRIVAL_TIME, ARRIVING, Claim, DEBATCH_COUNT, DEBATCH_MESSAGE, DEBATCH_POSITION, MISALIGNED,
+    OWN, PARTY, PARTY_RECEIVER, PAYLOAD_ENCODING, PAYLOAD_TYPE, claim, word,
 };
 pub use withheld::withheld;
 
@@ -235,6 +235,11 @@ pub const FILE_MODE: &str = "file.mode";
 /// Location names the Message's file by in the directory its address
 /// names (ADR-0024, amendment 2026-10-20).
 pub const FILE_NAME: &str = "file.name";
+/// When it was last written, as its folder, its server or its store says: in
+/// UTC as RFC 3339 writes it, to nine decimals, so the order of two as text is
+/// their order in time (the owner, 2026-12-30: *Everything around the incoming
+/// stream becomes Xmip Stream context properties*).
+pub const FILE_MODIFIED: &str = "file.modified";
 /// AMQP 0-9-1's `user-id` message property, which the broker validates.
 pub const AMQP_USER_ID: &str = "amqp.user-id";
 /// IBM MQ's `UserIdentifier`, in the message descriptor (MQMD).
@@ -319,6 +324,7 @@ pub const ALL: &[&str] = &[
     FILE_GROUP,
     FILE_MODE,
     FILE_NAME,
+    FILE_MODIFIED,
     SOURCE_URI,
     FILE_FOLDER,
     SQL_SERVER,
@@ -332,6 +338,7 @@ pub const ALL: &[&str] = &[
     PARTY,
     PARTY_RECEIVER,
     ARRIVING,
+    ARRIVAL_TIME,
     MISALIGNED,
     PAYLOAD_TYPE,
     PAYLOAD_ENCODING,

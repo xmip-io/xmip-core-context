@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-//! The context properties of a Xmip Stream and of a Xmip Message: what is
-//! known of each beside its content.
+//! The context properties of a Xmip Stream, of a Xmip Message and of a Xmip
+//! Journey: what is known of each beside its content.
 //!
 //! **What is known of what arrived is never dropped on the way** (the owner,
 //! 2026-12-29: *any type of incoming stream becomes a Xmip Stream, the context
@@ -10,17 +10,19 @@
 //! with — both layers of it, per ADR-0019 clause 6 — and what is promoted.
 //!
 //! **A Context is immutable, as what it belongs to is.** What a step adds
-//! goes into the next Message's Context ([`Context::following`]).
+//! goes into the next Message's Context ([`Context::following`]). A Xmip
+//! Journey is created with what the Xmip Subscription that matched declares.
 //!
 //! [`property`] holds every name a property travels under when one layer
 //! writes it and another reads it — a transport and the identity gates,
 //! the runtime and a route (ADR-0019, amendment 2026-09-24).
-//! [`facts_record`] is the identity facts' one binary form, what the Ledger
+//! [`record`] is the properties' one binary form, and [`facts_record`] is the identity facts' one binary form, what the Ledger
 //! keeps beside a held Message.
 
 pub mod facts;
 pub mod facts_record;
 pub mod property;
+pub mod record;
 pub mod unchecked_claim;
 pub mod verdict;
 
@@ -30,7 +32,8 @@ pub use verdict::{Minimum, Required, Verified};
 
 use xcore::{ScalarValue, Word};
 
-/// The context properties of one Xmip Stream or one Xmip Message. A promoted property's value is one
+/// The context properties of one Xmip Stream, one Xmip Message or one Xmip
+/// Journey. A promoted property's value is one
 /// scalar, `xcore::ScalarValue`, so a promoted property and a structured
 /// content field are the same type, not two identical ones.
 ///
